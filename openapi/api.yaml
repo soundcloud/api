@@ -2407,6 +2407,41 @@ components:
         track_count:
           description: number of public tracks.
           type: integer
+        upload_eligibility:
+          description: >-
+            Whether the user can upload right now, with their remaining uploads
+            and upload duration. `null` when eligibility could not be
+            determined, which is different from `upload_allowed: false`.
+          type: object
+          nullable: true
+          required:
+            - upload_allowed
+            - resume_at
+            - remaining_uploads
+            - remaining_duration_seconds
+          properties:
+            upload_allowed:
+              description: whether the user can upload right now.
+              type: boolean
+            resume_at:
+              description: >-
+                earliest time uploading may become allowed again, in the format
+                `yyyy/MM/dd HH:mm:ss +0000`. `null` when uploading is allowed or
+                no resume time is known.
+              type: string
+              nullable: true
+            remaining_uploads:
+              description: >-
+                remaining uploads under the user's upload limits. `0` when at or
+                over a limit; `null` when unlimited.
+              type: integer
+              nullable: true
+            remaining_duration_seconds:
+              description: >-
+                remaining upload duration in seconds. `0` when at or over the
+                limit; `null` when unlimited.
+              type: integer
+              nullable: true
         upload_seconds_left:
           description: upload seconds left.
           type: integer
