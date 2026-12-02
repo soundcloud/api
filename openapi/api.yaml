@@ -149,7 +149,7 @@ paths:
         - $ref: '#/components/parameters/linked_partitioning'
       responses:
         '200':
-          $ref: '#/components/responses/Tracks'
+          $ref: '#/components/responses/LikesTracks'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /me/likes/playlists:
@@ -164,7 +164,7 @@ paths:
         - $ref: '#/components/parameters/linked_partitioning'
       responses:
         '200':
-          $ref: '#/components/responses/Playlists'
+          $ref: '#/components/responses/LikesPlaylists'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /me/likes/system-playlists:
@@ -179,7 +179,7 @@ paths:
         - $ref: '#/components/parameters/linked_partitioning'
       responses:
         '200':
-          $ref: '#/components/responses/SystemPlaylists'
+          $ref: '#/components/responses/LikesSystemPlaylists'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /me/followings:
@@ -870,7 +870,7 @@ paths:
         - $ref: '#/components/parameters/linked_partitioning'
       responses:
         '200':
-          $ref: '#/components/responses/Tracks'
+          $ref: '#/components/responses/LikesTracks'
         '401':
           $ref: '#/components/responses/Unauthorized'
   '/users/{user_urn}/followers':
@@ -979,7 +979,7 @@ paths:
         - $ref: '#/components/parameters/linked_partitioning'
       responses:
         '200':
-          $ref: '#/components/responses/Tracks'
+          $ref: '#/components/responses/LikesTracks'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -997,7 +997,7 @@ paths:
         - $ref: '#/components/parameters/linked_partitioning'
       responses:
         '200':
-          $ref: '#/components/responses/Playlists'
+          $ref: '#/components/responses/LikesPlaylists'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1015,7 +1015,7 @@ paths:
         - $ref: '#/components/parameters/linked_partitioning'
       responses:
         '200':
-          $ref: '#/components/responses/SystemPlaylists'
+          $ref: '#/components/responses/LikesSystemPlaylists'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2467,7 +2467,7 @@ components:
             $ref: '#/components/schemas/User'
         next_href:
           type: string
-    Track:
+    Track: &ref_0
       type: object
       description: Soundcloud Track object.
       properties:
@@ -2637,6 +2637,24 @@ components:
         secret_uri:
           description: Secret URL.
           type: string
+    TrackWithLikedAt: &ref_1
+      allOf:
+        - *ref_0
+        - type: object
+          properties:
+            liked_at:
+              description: >-
+                When the user liked the track. Only present when {user} is the
+                logged-in user on likes list endpoints.
+              type: string
+    LikesTracks:
+      type: object
+      properties:
+        collection:
+          type: array
+          items: *ref_1
+        next_href:
+          type: string
     Tracks:
       type: object
       properties:
@@ -2651,7 +2669,7 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/Track'
-    Playlist:
+    Playlist: &ref_2
       type: object
       description: Soundcloud Playlist Object
       properties:
@@ -2771,7 +2789,25 @@ components:
           description: Tags.
           type: string
           nullable: true
-    SystemPlaylist:
+    PlaylistWithLikedAt: &ref_3
+      allOf:
+        - *ref_2
+        - type: object
+          properties:
+            liked_at:
+              description: >-
+                When the user liked the playlist. Only present when {user} is
+                the logged-in user on likes list endpoints.
+              type: string
+    LikesPlaylists:
+      type: object
+      properties:
+        collection:
+          type: array
+          items: *ref_3
+        next_href:
+          type: string
+    SystemPlaylist: &ref_4
       type: object
       description: 'SoundCloud system playlist object (e.g. track station, artist station).'
       properties:
@@ -2816,6 +2852,24 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Track'
+    SystemPlaylistWithLikedAt: &ref_5
+      allOf:
+        - *ref_4
+        - type: object
+          properties:
+            liked_at:
+              description: >-
+                When the user liked the system playlist. Only present when
+                {user} is the logged-in user on likes list endpoints.
+              type: string
+    LikesSystemPlaylists:
+      type: object
+      properties:
+        collection:
+          type: array
+          items: *ref_5
+        next_href:
+          type: string
     SystemPlaylists:
       type: object
       properties:
@@ -3147,6 +3201,15 @@ components:
               $ref: '#/components/examples/Tracks'
             tracksList:
               $ref: '#/components/examples/TracksList'
+    LikesTracks:
+      description: Success
+      content:
+        application/json; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/LikesTracks'
+          examples:
+            default:
+              $ref: '#/components/examples/LikesTracks'
     TracksList:
       description: Success
       content:
@@ -3187,6 +3250,15 @@ components:
               $ref: '#/components/examples/SystemPlaylists'
             systemPlaylistsArray:
               $ref: '#/components/examples/SystemPlaylistsArray'
+    LikesSystemPlaylists:
+      description: Success
+      content:
+        application/json; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/LikesSystemPlaylists'
+          examples:
+            default:
+              $ref: '#/components/examples/LikesSystemPlaylists'
     Playlists:
       description: Success
       content:
@@ -3200,6 +3272,15 @@ components:
               $ref: '#/components/examples/Playlists'
             playlistsArray:
               $ref: '#/components/examples/PlaylistsArray'
+    LikesPlaylists:
+      description: Success
+      content:
+        application/json; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/LikesPlaylists'
+          examples:
+            default:
+              $ref: '#/components/examples/LikesPlaylists'
     Activities:
       description: Success
       content:
@@ -3463,6 +3544,129 @@ components:
         collection:
           $ref: '#/components/examples/Track/value'
         next_href: 'https://api.soundcloud.com/collection?page_size=10&cursor=1234567'
+    LikesTracks:
+      value:
+        collection:
+          $ref: '#/components/examples/TrackWithLikedAt/value'
+        next_href: 'https://api.soundcloud.com/collection?page_size=10&cursor=1234567'
+    LikesPlaylists:
+      value:
+        collection:
+          $ref: '#/components/examples/PlaylistWithLikedAt/value'
+        next_href: 'https://api.soundcloud.com/collection?page_size=10&cursor=1234567'
+    LikesSystemPlaylists:
+      value:
+        collection:
+          $ref: '#/components/examples/SystemPlaylistWithLikedAt/value'
+        next_href: 'https://api.soundcloud.com/collection?page_size=10&cursor=1234567'
+    TrackWithLikedAt:
+      value:
+        kind: track
+        artwork_url: 'https://i1.sndcdn.com/artworks-large.jpg'
+        available_country_codes: null
+        bpm: null
+        comment_count: 4
+        commentable: true
+        created_at: '2019/01/15 15:40:49 +0000'
+        description: null
+        download_count: 0
+        download_url: 'https://api.soundcloud.com/tracks/1234/download'
+        downloadable: false
+        duration: 40000
+        embeddable_by: all
+        favoritings_count: 271
+        genre: Rock
+        urn: 'soundcloud:tracks:1234'
+        isrc: null
+        key_signature: null
+        label_name: some label
+        license: all-rights-reserved
+        metadata_artist: 'Metro Boomin, The Weeknd, 21 Savage'
+        permalink_url: 'https://soundcloud.com/userPermalink/trackPermalink'
+        playback_count: 8027
+        purchase_title: null
+        purchase_url: null
+        release: null
+        release_day: 22
+        release_month: 8
+        release_year: 2019
+        reposts_count: 18
+        secret_uri: null
+        sharing: public
+        stream_url: 'https://api.soundcloud.com/tracks/1234/stream'
+        streamable: true
+        tag_list: ''
+        title: Some title
+        uri: 'https://api.soundcloud.com/tracks/1234'
+        user:
+          $ref: '#/components/examples/User/value'
+        user_favorite: true
+        user_playback_count: 1
+        waveform_url: 'https://wave.sndcdn.com/someString.png'
+        access: playable
+        reveal_stats: true
+        reveal_comments: true
+        station_urn: 'soundcloud:system-playlists:track-stations:1234'
+        liked_at: '2019/01/16 12:00:00 +0000'
+    PlaylistWithLikedAt:
+      value:
+        artwork_url: ''
+        created_at: '2020/07/16 16:09:54 +0000'
+        description: null
+        downloadable: true
+        duration: 11000
+        ean: null
+        embeddable_by: all
+        genre: ''
+        urn: 'soundcloud:playlists:12345'
+        kind: playlist
+        label: null
+        label_id: null
+        label_name: null
+        last_modified: '2020/09/08 09:13:00 +0000'
+        license: all-rights-reserved
+        likes_count: 0
+        liked_at: '2019/01/16 12:00:00 +0000'
+        permalink: permalink
+        permalink_url: 'https://soundcloud.com/userPermalink/sets/permalink'
+        playlist_type: ''
+        purchase_title: null
+        purchase_url: null
+        release: null
+        release_day: null
+        release_month: null
+        release_year: null
+        sharing: public
+        streamable: true
+        tag_list: ''
+        tags: ''
+        title: permalink
+        track_count: 2
+        tracks:
+          allOf:
+            - $ref: '#/components/examples/Track/value'
+        tracks_uri: 'https://api.soundcloud.com/playlists/soundcloud:playlists:12345/tracks'
+        type: ''
+        uri: 'https://api.soundcloud.com/playlists/soundcloud:playlists:12345'
+        user:
+          $ref: '#/components/examples/User/value'
+        user_id: 1234
+    SystemPlaylistWithLikedAt:
+      value:
+        kind: system-playlist
+        urn: 'soundcloud:system-playlists:track-stations:2287580618'
+        title: Track station
+        description: Related tracks
+        playlist_type: PLAYLIST
+        permalink: 'track-stations:2287580618'
+        permalink_url: 'https://soundcloud.com/discover/sets/track-stations:2287580618'
+        last_updated: 2017-06-29T20:54:22.000Z
+        liked_at: '2019/01/16 12:00:00 +0000'
+        tracking_feature_name: track-stations
+        track_count: 1
+        query_urn: 'soundcloud:queries:abc'
+        tracks:
+          - $ref: '#/components/examples/Track/value'
     TracksList:
       description: 'Deprecated, use Tracks instead.'
       value:
