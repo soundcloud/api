@@ -278,7 +278,7 @@ paths:
         - $ref: '#/components/parameters/limit'
       responses:
         '200':
-          $ref: '#/components/responses/Users'
+          $ref: '#/components/responses/Followers'
         '401':
           $ref: '#/components/responses/Unauthorized'
   '/me/followers/{follower_urn}':
@@ -884,7 +884,7 @@ paths:
         - $ref: '#/components/parameters/limit'
       responses:
         '200':
-          $ref: '#/components/responses/Users'
+          $ref: '#/components/responses/Followers'
         '401':
           $ref: '#/components/responses/Unauthorized'
   '/users/{user_urn}/followings':
@@ -2170,7 +2170,7 @@ components:
               nullable: true
               description: 'When track creation will be allowed again, null when unknown.'
               example: '2026/11/17 12:00:00 +0000'
-    User:
+    User: &ref_2
       type: object
       nullable: true
       description: SoundCloud User object
@@ -2655,6 +2655,25 @@ components:
           items: *ref_1
         next_href:
           type: string
+    UserWithFollowedAt: &ref_3
+      allOf:
+        - *ref_2
+        - type: object
+          properties:
+            followed_at:
+              description: >-
+                When the user started following the list owner. Only present
+                when the authenticated user is the list owner on followers list
+                endpoints.
+              type: string
+    Followers:
+      type: object
+      properties:
+        collection:
+          type: array
+          items: *ref_3
+        next_href:
+          type: string
     Tracks:
       type: object
       properties:
@@ -2669,7 +2688,7 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/Track'
-    Playlist: &ref_2
+    Playlist: &ref_4
       type: object
       description: Soundcloud Playlist Object
       properties:
@@ -2789,9 +2808,9 @@ components:
           description: Tags.
           type: string
           nullable: true
-    PlaylistWithLikedAt: &ref_3
+    PlaylistWithLikedAt: &ref_5
       allOf:
-        - *ref_2
+        - *ref_4
         - type: object
           properties:
             liked_at:
@@ -2804,10 +2823,10 @@ components:
       properties:
         collection:
           type: array
-          items: *ref_3
+          items: *ref_5
         next_href:
           type: string
-    SystemPlaylist: &ref_4
+    SystemPlaylist: &ref_6
       type: object
       description: 'SoundCloud system playlist object (e.g. track station, artist station).'
       properties:
@@ -2852,9 +2871,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Track'
-    SystemPlaylistWithLikedAt: &ref_5
+    SystemPlaylistWithLikedAt: &ref_7
       allOf:
-        - *ref_4
+        - *ref_6
         - type: object
           properties:
             liked_at:
@@ -2867,7 +2886,7 @@ components:
       properties:
         collection:
           type: array
-          items: *ref_5
+          items: *ref_7
         next_href:
           type: string
     SystemPlaylists:
@@ -3210,6 +3229,15 @@ components:
           examples:
             default:
               $ref: '#/components/examples/LikesTracks'
+    Followers:
+      description: Success
+      content:
+        application/json; charset=utf-8:
+          schema:
+            $ref: '#/components/schemas/Followers'
+          examples:
+            default:
+              $ref: '#/components/examples/Followers'
     TracksList:
       description: Success
       content:
@@ -3548,6 +3576,46 @@ components:
       value:
         collection:
           $ref: '#/components/examples/TrackWithLikedAt/value'
+        next_href: 'https://api.soundcloud.com/collection?page_size=10&cursor=1234567'
+    UserWithFollowedAt:
+      value:
+        avatar_url: 'https://i1.sndcdn.com/avatars.jpg'
+        city: City
+        country: Country
+        created_at: '2018/01/01 12:08:25 +0000'
+        description: null
+        discogs_name: null
+        first_name: First_name
+        followers_count: 0
+        followings_count: 0
+        full_name: Full Name
+        urn: 'soundcloud:users:12345'
+        kind: user
+        last_modified: '2020/01/03 12:08:25 +0000'
+        last_name: Last_name
+        myspace_name: null
+        permalink: permalink
+        permalink_url: 'https://soundcloud.com/permalink'
+        plan: Free
+        playlist_count: 3
+        public_favorites_count: 20
+        reposts_count: 0
+        station_urn: 'soundcloud:system-playlists:artist-stations:12345'
+        subscriptions:
+          - product:
+              id: some-id
+              name: some.name
+        track_count: 0
+        upload_seconds_left: 10800
+        uri: 'https://api.soundcloud.com/users/1234'
+        username: some.user
+        website: null
+        website_title: null
+        followed_at: '2019/01/16 12:00:00 +0000'
+    Followers:
+      value:
+        collection:
+          $ref: '#/components/examples/UserWithFollowedAt/value'
         next_href: 'https://api.soundcloud.com/collection?page_size=10&cursor=1234567'
     LikesPlaylists:
       value:
