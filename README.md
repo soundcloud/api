@@ -44,7 +44,7 @@ You can register for an API key by going to your profile [you/apps](https://www.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/soundcloud/api/master/scripts/sc-api-auth.mjs -o sc-api-auth.mjs
-node sc-api-auth.mjs --name "My App" --description "…" --website "https://example.com"
+node sc-api-auth.mjs --name "YOUR_APP_NAME" --description "YOUR_APP_DESCRIPTION" --website "YOUR_APP_WEBSITE"
 ```
 
 Add **`--remote`** for SSH, CI, or headless sign-in (pairing code instead of a local browser callback).

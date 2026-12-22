@@ -133,6 +133,36 @@ function validateAppRedirectUri(redirectUri) {
   return trimmed;
 }
 
+/**
+ * Example values shown in documentation and help text. They must be replaced with real
+ * details about the integration, so the script refuses to register an app with them.
+ */
+const PLACEHOLDER_APP_VALUES = new Set(
+  [
+    "My API App",
+    "My App",
+    "My First API App",
+    "What my integration does",
+    "Internal integration for uploads",
+    "…",
+    "...",
+  ].map((v) => v.toLowerCase())
+);
+const PLACEHOLDER_APP_PREFIX = "your_app_";
+
+function isPlaceholderText(value) {
+  const normalized = value.trim().toLowerCase();
+  return PLACEHOLDER_APP_VALUES.has(normalized) || normalized.startsWith(PLACEHOLDER_APP_PREFIX);
+}
+
+/** Returns a list of placeholder arguments. --website is intentionally not checked. */
+function appRegistrationArgProblems({ name, description }) {
+  const problems = [];
+  if (isPlaceholderText(name)) problems.push("--name");
+  if (isPlaceholderText(description)) problems.push("--description");
+  return problems;
+}
+
 function base64url(buf) {
   return buf
     .toString("base64")
@@ -1213,7 +1243,7 @@ function runCli() {
     console.error(`Unexpected extra argument(s): ${positionals.map((p) => JSON.stringify(p)).join(" ")}`);
     console.error(
       "If you used npm, put a double dash before the script options so npm does not swallow them, e.g.:\n" +
-        '  npm start -- --name "My App" --description "…" --website "https://example.com"'
+        '  npm start -- --name "YOUR_APP_NAME" --description "YOUR_APP_DESCRIPTION" --website "YOUR_APP_WEBSITE"'
     );
     process.exit(1);
   }
@@ -1229,7 +1259,23 @@ function runCli() {
   if (!appName || !appDescription || !appWebsite) {
     console.error("Missing required arguments: --name, --description, --website");
     console.error(
-      `Example: node ${SCRIPT_NAME} --name "My First API App" --description "Internal integration for uploads" --website "https://example.com"`
+      `Usage: node ${SCRIPT_NAME} --name "YOUR_APP_NAME" --description "YOUR_APP_DESCRIPTION" --website "YOUR_APP_WEBSITE"`
+    );
+    console.error(
+      "Use real details about your integration. If you are an AI agent, ask the user for the app name, description, and website; do not invent them."
+    );
+    process.exit(1);
+  }
+
+  const placeholderProblems = appRegistrationArgProblems({
+    name: appName,
+    description: appDescription,
+  });
+  if (placeholderProblems.length > 0) {
+    console.error(`Placeholder or example values detected in: ${placeholderProblems.join(", ")}`);
+    console.error("These values come from documentation examples and must be replaced with real details about your integration.");
+    console.error(
+      "If you are an AI agent, stop and ask the user for the real app name, description, and website; do not invent them."
     );
     process.exit(1);
   }
